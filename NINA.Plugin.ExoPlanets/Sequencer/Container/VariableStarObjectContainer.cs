@@ -122,7 +122,11 @@ namespace NINA.Plugin.ExoPlanets.Sequencer.Container {
                 if (exoPlanetDSO != null && exoPlanetDSO.ReferenceDate > DateTime.Now.AddHours(-12)) {
                     return exoPlanetDSO;
                 } else {
-                    ExoPlanetDSO = new ExoPlanetDeepSkyObject(string.Empty, new Coordinates(Angle.Zero, Angle.Zero, Epoch.J2000), string.Empty, profileService.ActiveProfile.AstrometrySettings.Horizon);
+                    // Rebuild the chart DSO for the current night, but preserve the target coordinates.
+                    // Without this the DSO is left at RA/Dec 0,0 and NINA's UpdateHorizonAndTransit()
+                    // skips the altitude calculation, so a reloaded sequence shows a blank ("black") chart.
+                    var coordinates = Target?.InputCoordinates?.Coordinates ?? new Coordinates(Angle.Zero, Angle.Zero, Epoch.J2000);
+                    ExoPlanetDSO = new ExoPlanetDeepSkyObject(string.Empty, coordinates, string.Empty, profileService.ActiveProfile.AstrometrySettings.Horizon);
                     ExoPlanetDSO.SetDateAndPosition(NighttimeCalculator.GetReferenceDate(DateTime.Now.AddHours(4)), profileService.ActiveProfile.AstrometrySettings.Latitude, profileService.ActiveProfile.AstrometrySettings.Longitude);
                     return exoPlanetDSO;
                 }
